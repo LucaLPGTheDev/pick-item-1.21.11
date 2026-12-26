@@ -1,24 +1,23 @@
 # Pick Item
 
-A client-side Fabric mod for Minecraft 1.21.11.
+A client-side Fabric mod for Minecraft 26.3.
 
-Press the configurable **Refill matching hotbar stacks** key (middle mouse button by default) to pull matching items from your main inventory into existing hotbar stacks.
+Press **R** (configurable in Controls as **Debug Console**) within 30 seconds after a hotbar slot becomes empty to refill that selected slot from a matching stack in your main inventory.
 
 ## Behavior
 
-- Works with stackable items in all nine hotbar slots.
-- Searches the 27 main inventory slots.
-- Adds items only to an existing matching hotbar stack.
-- Never fills an empty hotbar slot or swaps unrelated items.
-- Matches item components as well as item type.
-- Runs without opening the inventory.
+- Tracks each of the nine hotbar slots independently.
+- Remembers when a previously occupied hotbar slot becomes empty.
+- Refills the selected empty slot only when it was emptied within the previous 30 seconds.
+- Searches the 27 main inventory slots for an item with matching components.
+- Does not refill TNT minecarts.
 - Uses normal inventory click synchronization so the server validates transfers.
 
 Change the key in **Options → Controls → Key Binds → Pick Item**.
 
 ## Build
 
-Requires Java 21.
+Requires Java 25 and Gradle 9.6.0 or newer.
 
 ```sh
 gradle build
