@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "pick_item",
+  "version": "${version}",
+  "name": "Pick Item",
+  "description": "Refill matching hotbar stacks from your inventory with a keybind.",
+  "authors": ["LucaLPGTheDev"],
+  "license": "MIT",
+  "environment": "client",
+  "entrypoints": {
+    "client": [
+      "com.lucalpg.pickitem.PickItemClient"
+    ]
+  },
+  "depends": {
+    "fabricloader": ">=0.18.1",
+    "minecraft": "~1.21.11",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
