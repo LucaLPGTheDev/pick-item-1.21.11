@@ -1,20 +1,26 @@
 package com.lucalpg.pickitem;
 
+import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.entity.player.Inventory;
 import org.lwjgl.glfw.GLFW;
 
 public final class PickItemClient implements ClientModInitializer {
-    private static final String CATEGORY = "key.categories.pick_item";
+    private static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(
+            Identifier.fromNamespaceAndPath("pick_item", "main")
+    );
+
     private static final KeyMapping REFILL_KEY = KeyBindingHelper.registerKeyBinding(
             new KeyMapping(
                     "key.pick_item.refill",
+                    InputConstants.Type.MOUSE,
                     GLFW.GLFW_MOUSE_BUTTON_MIDDLE,
                     CATEGORY
             )
@@ -37,54 +43,51 @@ public final class PickItemClient implements ClientModInitializer {
         var player = client.player;
         var menu = player.inventoryMenu;
 
-        // Keep this a silent action: only operate while the normal player inventory
-        // is the active menu and the cursor is empty.
+        // Only run against the normal player inventory, with an empty cursor.
         if (player.containerMenu != menu || !menu.getCarried().isEmpty()) {
             return;
         }
 
         Inventory inventory = player.getInventory();
 
-        // For each non-empty, non-full hotbar stack, find matching stacks in the
-        // 27 main-inventory slots and merge them into it. No empty-slot filling
-        // and no swapping are performed.
+        // Player inventory menu slots: main inventory 9-35, hotbar 36-44.
+        // Inventory indices: main inventory 9-35, hotbar 0-8.
         for (int hotbarIndex = 0; hotbarIndex < 9; hotbarIndex++) {
-            ItemStack hotbarStack = inventory.getItem(hotbarIndex);
-            if (hotbarStack.isEmpty() || !hotbarStack.isStackable()
-                    || hotbarStack.getCount() >= hotbarStack.getMaxStackSize()) {
+            ItemStack target = inventory.getItem(hotbarIndex);
+            if (target.isEmpty() || !target.isStackable()
+                    || target.getCount() >= target.getMaxStackSize()) {
                 continue;
             }
 
-            int hotbarMenuSlot = 36 + hotbarIndex;
+            int targetMenuSlot = 36 + hotbarIndex;
 
-            for (int inventoryIndex = 9; inventoryIndex < 36; inventoryIndex++) {
-                hotbarStack = inventory.getItem(hotbarIndex);
-                if (hotbarStack.isEmpty()
-                        || hotbarStack.getCount() >= hotbarStack.getMaxStackSize()) {
+            for (int sourceIndex = 9; sourceIndex < 36; sourceIndex++) {
+                target = inventory.getItem(hotbarIndex);
+                if (target.isEmpty() || target.getCount() >= target.getMaxStackSize()) {
                     break;
                 }
 
-                ItemStack sourceStack = inventory.getItem(inventoryIndex);
-                if (sourceStack.isEmpty()
-                        || !ItemStack.isSameItemSameComponents(hotbarStack, sourceStack)) {
+                ItemStack source = inventory.getItem(sourceIndex);
+                if (source.isEmpty()
+                        || !ItemStack.isSameItemSameComponents(target, source)) {
                     continue;
                 }
 
-                // Normal inventory clicks are sent through the game's interaction
-                // manager, so the server validates and synchronizes the transfer.
-                click(client, inventoryIndex, ClickType.PICKUP);
-                click(client, hotbarMenuSlot, ClickType.PICKUP);
-                click(client, inventoryIndex, ClickType.PICKUP);
+                // Pick up the source stack, merge into the matching hotbar stack,
+                // then return any remainder to its original inventory slot.
+                click(client, sourceIndex);
+                click(client, targetMenuSlot);
+                click(client, sourceIndex);
             }
         }
     }
 
-    private static void click(Minecraft client, int slot, ClickType type) {
+    private static void click(Minecraft client, int slot) {
         client.gameMode.handleInventoryMouseClick(
                 client.player.inventoryMenu.containerId,
                 slot,
                 0,
-                type,
+                ClickType.PICKUP,
                 client.player
         );
     }
