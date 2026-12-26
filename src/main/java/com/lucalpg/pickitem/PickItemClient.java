@@ -3,25 +3,25 @@ package com.lucalpg.pickitem;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
-import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
+import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.ItemStack;
-import org.lwjgl.glfw.GLFW;
+import net.minecraft.world.item.Items;
 
 public final class PickItemClient implements ClientModInitializer {
     private static final long RECENT_ITEM_WINDOW_MS = 30_000L;
     private static final KeyMapping.Category CATEGORY = KeyMapping.Category.register(
             Identifier.fromNamespaceAndPath("pick_item", "main")
     );
-    private static final KeyMapping REFILL_KEY = KeyBindingHelper.registerKeyBinding(
+    private static final KeyMapping REFILL_KEY = KeyMappingHelper.registerKeyMapping(
             new KeyMapping(
                     "key.pick_item.debug_console",
-                    InputConstants.Type.KEYSYM,
-                    GLFW.GLFW_KEY_R,
+                    InputConstants.Type.KEYBOARD,
+                    InputConstants.KEY_R,
                     CATEGORY
             )
     );
@@ -75,8 +75,8 @@ public final class PickItemClient implements ClientModInitializer {
             return;
         }
 
-        // Exclude explosive minecarts from automated replenishment.
-        if (previous.is(net.minecraft.world.item.Items.TNT_MINECART)) return;
+        // Keep explosive minecarts outside automated replenishment.
+        if (previous.is(Items.TNT_MINECART)) return;
 
         Inventory inventory = player.getInventory();
         for (int sourceIndex = 9; sourceIndex < 36; sourceIndex++) {
@@ -86,7 +86,6 @@ public final class PickItemClient implements ClientModInitializer {
                 continue;
             }
 
-            // Move one matching item into the now-empty selected hotbar slot.
             int sourceMenuSlot = sourceIndex;
             int targetMenuSlot = 36 + hotbarSlot;
             click(client, sourceMenuSlot);
