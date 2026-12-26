@@ -8,7 +8,7 @@ import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.resources.Identifier;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.inventory.ClickType;
+import net.minecraft.world.inventory.ContainerInput;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 
@@ -59,7 +59,7 @@ public final class PickItemClient implements ClientModInitializer {
     }
 
     private static void refillRecentlyEmptiedSelectedSlot(Minecraft client) {
-        if (client.player == null || client.gameMode == null || client.screen != null) return;
+        if (client.player == null || client.gameMode == null) return;
 
         var player = client.player;
         var menu = player.inventoryMenu;
@@ -99,11 +99,11 @@ public final class PickItemClient implements ClientModInitializer {
     }
 
     private static void click(Minecraft client, int slot) {
-        client.gameMode.handleInventoryMouseClick(
+        client.gameMode.handleContainerInput(
                 client.player.inventoryMenu.containerId,
                 slot,
                 0,
-                ClickType.PICKUP,
+                ContainerInput.PICKUP,
                 client.player
         );
     }
